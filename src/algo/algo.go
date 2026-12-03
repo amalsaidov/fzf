@@ -789,7 +789,10 @@ func FuzzyMatchV2(caseSensitive bool, normalize bool, forward bool, input *util.
 			}
 		} else {
 			class = charClassOfNonAscii(char)
-			if !caseSensitive && class == charUpper {
+			// Not only charUpper: titlecase letters (U+01C5), Roman numerals
+			// (U+2163) and circled letters (U+24B6) also have a lowercase
+			// mapping, which FuzzyMatchV1 and calculateScore apply
+			if !caseSensitive && class != charLower {
 				char = unicode.To(unicode.LowerCase, char)
 			}
 			if normalize {

@@ -313,3 +313,20 @@ func equalInts(a, b []int) bool {
 	}
 	return true
 }
+
+// Characters such as U+01C5 (titlecase), U+2163 (Roman numeral) and U+24B6
+// (circled letter) are not uppercase letters but still have a lowercase form.
+func TestFuzzyMatchLowercasesNonUpperCased(t *testing.T) {
+	for _, input := range []string{"ǅ", "Ⅳ", "Ⓐ", "xǅ", "Ⅳx"} {
+		for _, fn := range []Algo{FuzzyMatchV1, FuzzyMatchV2} {
+			for _, forward := range []bool{true, false} {
+				pattern := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(input, "x"), "x"))
+				chars := util.ToChars([]byte(input))
+				res, pos := fn(false, false, forward, &chars, []rune(pattern), true, nil)
+				if res.Start < 0 || pos == nil || len(*pos) != 1 {
+					t.Errorf("%q should match %q (forward: %v): %v %v", input, pattern, forward, res, pos)
+				}
+			}
+		}
+	}
+}
